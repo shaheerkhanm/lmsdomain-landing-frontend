@@ -18,7 +18,7 @@ import { ArrowUpRight } from "lucide-react";
 import { formatPrice } from "@/config/pricing";
 import type { PricingPageModel, BillingPeriodId } from "@/types/content";
 import { DEFAULT_PRICING_V2, yearlyToggleLabel } from "@/config/pricing";
-import { resolveCurrency, type PricingCurrency } from "@/lib/currency";
+import { resolveCurrency, taxRegionFromTimeZone, type PricingCurrency } from "@/lib/currency";
 import { ContentSource } from "@/components/content/ContentSource";
 
 // Included on every plan. Claims match the plan data (Starter includes all of these).
@@ -189,7 +189,17 @@ export function PricingView({
   };
 
   const hasPlans = plansV2.length > 0;
+  // USD visitors in VAT or GST countries (from their time zone) see that label instead of the general one
+  const [taxRegion, setTaxRegion] = useState<"vat" | "gst" | null>(null);
+  useEffect(() => {
+    try {
+      setTaxRegion(taxRegionFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone));
+    } catch {}
+  }, []);
+  const usdCur = pricingV2.currencies?.USD;
+  const regionLabel = currency === "USD" && taxRegion ? (taxRegion === "vat" ? usdCur?.vatLabel || "excl. VAT" : usdCur?.gstLabel || "excl. GST") : "";
   const taxLabel =
+    regionLabel ||
     pricingV2.currencies?.[currency]?.taxLabel ||
     (currency === "INR" ? "+ GST" : "+ applicable taxes");
 

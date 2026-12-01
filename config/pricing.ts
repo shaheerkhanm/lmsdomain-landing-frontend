@@ -46,7 +46,8 @@ export interface ComparisonRowV2 {
 
 export interface PricingV2Currencies {
   INR: { taxLabel: string };
-  USD: { taxLabel: string };
+  /** vatLabel / gstLabel: USD visitors in VAT or GST countries (lib/currency.ts taxRegionFromTimeZone) */
+  USD: { taxLabel: string; vatLabel?: string; gstLabel?: string };
 }
 
 export type PricingCurrency = "INR" | "USD";
