@@ -125,7 +125,8 @@ export function applyCentralPlans(base: PricingV2Data, api: CentralPlansResponse
     trialDays: typeof api.trial_days === "number" ? api.trial_days : base.trialDays,
     currencies: {
       INR: { taxLabel: api.currencies?.INR?.tax_label || base.currencies.INR.taxLabel },
-      USD: { taxLabel: api.currencies?.USD?.tax_label || base.currencies.USD.taxLabel },
+      // The VAT and GST labels stay from Admin > Pricing
+      USD: { ...base.currencies.USD, taxLabel: api.currencies?.USD?.tax_label || base.currencies.USD.taxLabel },
     },
     plans,
   };

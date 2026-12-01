@@ -85,3 +85,19 @@ export function resolveCurrency({
   // 4. Default fallback for visitors outside India
   return "USD";
 }
+
+/**
+ * Which tax label a visitor outside India sees, from their time zone (the site has no country header):
+ * "vat" for the UK, Europe, Cyprus, UAE, Saudi Arabia, Bahrain and Oman; "gst" for Australia,
+ * New Zealand and Singapore; null for everyone else (the general USD label). Qatar and Kuwait
+ * have no VAT, so they get the general label.
+ */
+export function taxRegionFromTimeZone(timeZone?: string | null): "vat" | "gst" | null {
+  const tz = (timeZone || "").trim();
+  if (!tz) return null;
+  if (/^Europe\//.test(tz)) return "vat";
+  if (["Atlantic/Canary", "Atlantic/Madeira", "Atlantic/Azores", "Atlantic/Reykjavik", "Atlantic/Faroe", "Asia/Nicosia", "Asia/Famagusta"].includes(tz)) return "vat";
+  if (["Asia/Dubai", "Asia/Riyadh", "Asia/Bahrain", "Asia/Muscat"].includes(tz)) return "vat";
+  if (/^Australia\//.test(tz) || ["Pacific/Auckland", "Pacific/Chatham", "Asia/Singapore"].includes(tz)) return "gst";
+  return null;
+}
