@@ -1561,3 +1561,50 @@ input[type="number"]::-webkit-inner-spin-button {
   .pf-swatch { animation: pf-swatch 4s ease-out infinite both; }
   @keyframes pf-swatch { 0% { transform: scale(0.6); opacity: 0; } 10%, 100% { transform: scale(1); opacity: 1; } }
 }
+
+/* ---- Pricing: dark custom-plan card (CustomPlanCard.tsx) ----
+   Drifting light, a panning dot pattern and a light sweeping along the top edge.
+   Everything is still for reduced motion. */
+.cc-dots {
+  background-image: radial-gradient(rgba(201, 191, 255, 0.34) 1.1px, transparent 1.5px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 100% at 82% 45%, #000 0%, rgba(0, 0, 0, 0.6) 50%, transparent 85%);
+  mask-image: radial-gradient(ellipse 75% 100% at 82% 45%, #000 0%, rgba(0, 0, 0, 0.6) 50%, transparent 85%);
+}
+.cc-light {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  will-change: transform;
+}
+.cc-sweep {
+  background: linear-gradient(90deg, transparent, rgba(185, 169, 255, 0.9), transparent);
+  transform: translateX(-100%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cc-dots { animation: cc-pan 30s linear infinite; }
+  .cc-light-1 { animation: cc-drift-1 12s ease-in-out infinite alternate; }
+  .cc-light-2 { animation: cc-drift-2 14s ease-in-out infinite alternate; }
+  .cc-light-3 { animation: cc-drift-3 10s ease-in-out infinite alternate; }
+  .cc-sweep { animation: cc-sweep 7s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+}
+@keyframes cc-pan { to { background-position: 220px -220px; } }
+@keyframes cc-drift-1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-320px, 120px) scale(1.25); }
+}
+@keyframes cc-drift-2 {
+  0% { transform: translate(0, 0) scale(1.1); }
+  100% { transform: translate(380px, -90px) scale(0.9); }
+}
+@keyframes cc-drift-3 {
+  0% { transform: translate(0, 0) scale(0.9); opacity: 0.25; }
+  100% { transform: translate(-260px, -40px) scale(1.2); opacity: 0.5; }
+}
+@keyframes cc-sweep {
+  0% { transform: translateX(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  55% { transform: translateX(100%); opacity: 1; }
+  65%, 100% { transform: translateX(100%); opacity: 0; }
+}
