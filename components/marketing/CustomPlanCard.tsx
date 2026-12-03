@@ -3,37 +3,125 @@
 import React from "react";
 import { Check, ArrowRight } from "lucide-react";
 import type { BillingPeriodId } from "@/types/content";
-import type { PricingPlanV2, PricingCurrency } from "@/config/pricing";
+import type { PricingPlanV2, PricingCurrency, ComparisonRowV2 } from "@/config/pricing";
 
 interface CustomPlanCardProps {
   plan: PricingPlanV2;
   currency: PricingCurrency;
   period: BillingPeriodId;
-  previousPlanName?: string;
+  /** The priced plan just before this one (for "Everything in Pro, plus:") */
+  previousPlan?: PricingPlanV2;
+  /** Priced plans, last first: used when previousPlan has no comparison column */
+  pricedPlans?: PricingPlanV2[];
+  comparison: ComparisonRowV2[];
   onRequestDemo: (planName: string, planSlug: string, billing: BillingPeriodId, currency: PricingCurrency) => void;
 }
 
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** One comparison row as a readable line: "Uptime: 99.9% SLA", "Domie AI ... with a custom limit". */
+function rowLine(label: string, value: string): string {
+  const v = value.trim();
+  if (/^custom\b/i.test(v)) return `${label} with a ${v.toLowerCase()}`;
+  if (v.split(/\s+/).length >= 3) return v; // the value says it on its own ("Dedicated account manager & SLA")
+  const words = label.split(/\s+/);
+  const last = words[words.length - 1];
+  if (words.length > 1 && norm(v).endsWith(norm(last))) return `${words.slice(0, -1).join(" ")}: ${v}`;
+  return `${label}: ${v}`;
+}
+
 /**
- * A plan switched to "Custom Plan" in Admin > Pricing (e.g. Enterprise).
- * Shown as its own wide card under the priced plans, so the row of priced
- * plans can be 3 or 4 cards without the custom one squeezing in.
+ * The second list on the detailed card. Typed in Admin > Pricing ("More details"),
+ * else taken from the comparison table: rows where this plan differs from the plan before it.
+ * Only what the comparison table already says, so the card never claims more than the table.
  */
-export function CustomPlanCard({ plan, currency, period, previousPlanName, onRequestDemo }: CustomPlanCardProps) {
-  const features = plan.features.slice(0, 8);
-  const intro = plan.tagline || (plan.audience ? `For ${plan.audience.charAt(0).toLowerCase()}${plan.audience.slice(1)}` : "");
+function moreDetailsOf(
+  plan: PricingPlanV2,
+  previous: PricingPlanV2 | undefined,
+  comparison: ComparisonRowV2[],
+  basisOf?: PricingPlanV2[]
+): string[] {
+  if (plan.moreFeatures && plan.moreFeatures.length) return plan.moreFeatures;
+
+  // Compare with the last plan before it that has a column in the comparison table
+  // (a newly added plan may not have one yet)
+  const hasColumn = (p?: PricingPlanV2) => Boolean(p && comparison.some((r) => r.values?.[p.slug] !== undefined));
+  if (previous && !hasColumn(previous)) previous = basisOf?.find(hasColumn);
+
+  const featureKeys = plan.features.map(norm);
+  const customLimits: string[] = [];
+  const lines: string[] = [];
+
+  for (const row of comparison) {
+    const mine = row.values?.[plan.slug];
+    const before = previous ? row.values?.[previous.slug] : undefined;
+    if (mine === undefined || mine === false || mine === "" || mine === before) continue;
+
+    if (typeof mine === "string" && norm(mine) === "custom") {
+      customLimits.push(row.label.toLowerCase());
+      continue;
+    }
+    if (mine === true) {
+      const key = norm(row.label);
+      if (featureKeys.some((f) => f === key || key.includes(f) || f.includes(key))) continue; // already a key feature
+      lines.push(row.label);
+      continue;
+    }
+    lines.push(rowLine(row.label, String(mine)));
+  }
+
+  if (customLimits.length) {
+    const list =
+      customLimits.length === 1
+        ? customLimits[0]
+        : `${customLimits.slice(0, -1).join(", ")} and ${customLimits[customLimits.length - 1]}`;
+    lines.unshift(`Limits set to your size: ${list}`);
+  }
+  return lines.slice(0, 8);
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-4 space-y-3.5">
+      {items.map((feat, i) => (
+        <li key={i} className="flex items-start gap-2.5 text-[14.5px] leading-[1.45] text-[#3F3F46]">
+          <span className="mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-[#EDE9FF] text-[#6C4BFF]">
+            <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
+          </span>
+          <span>{feat}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * A plan switched to "Custom Plan" in Admin > Pricing (e.g. Enterprise), shown as a
+ * detailed wide card under the plan cards.
+ */
+export function CustomPlanCard({ plan, currency, period, previousPlan, pricedPlans, comparison, onRequestDemo }: CustomPlanCardProps) {
+  const intro =
+    plan.details ||
+    plan.tagline ||
+    (plan.audience ? `For ${plan.audience.charAt(0).toLowerCase()}${plan.audience.slice(1)}` : "");
+  const more = moreDetailsOf(plan, previousPlan, comparison, pricedPlans ? [...pricedPlans].reverse() : undefined);
+  const featuresTitle = plan.includesPrevious && previousPlan ? `Everything in ${previousPlan.name}, plus:` : "Key features:";
 
   return (
-    <div className="rv-v4 relative isolate overflow-hidden rounded-[28px] border border-[#E4DEFF] bg-[linear-gradient(120deg,#FFFFFF_0%,#FAF8FF_55%,#F1EDFF_100%)] p-6 font-sans shadow-[0_1px_2px_rgba(16,16,24,0.04),0_20px_44px_-30px_rgba(16,16,24,0.3)] sm:p-8 lg:p-10">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-        {/* Name, who it's for, price, button */}
+    <div
+      id={`plan-${plan.slug}`}
+      className="rv-v4 relative isolate scroll-mt-28 overflow-hidden rounded-[28px] border border-[#E4DEFF] bg-[linear-gradient(120deg,#FFFFFF_0%,#FAF8FF_55%,#F1EDFF_100%)] p-6 font-sans shadow-[0_1px_2px_rgba(16,16,24,0.04),0_20px_44px_-30px_rgba(16,16,24,0.3)] sm:p-8 lg:p-10"
+    >
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
+        {/* Name, description, price, button */}
         <div className="flex flex-col">
           <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6C4BFF]">Custom plan</p>
-          <h3 className="mt-2 font-urbanist text-[28px] font-semibold tracking-[-0.015em] text-[#0A0A0B]">{plan.name}</h3>
-          {intro && <p className="mt-2 max-w-[42ch] text-[15px] leading-[1.55] text-[#52525B]">{intro}</p>}
+          <h3 className="mt-2 font-urbanist text-[30px] font-semibold tracking-[-0.015em] text-[#0A0A0B]">{plan.name}</h3>
+          {intro && <p className="mt-2 max-w-[44ch] text-[15px] leading-[1.6] text-[#52525B]">{intro}</p>}
 
           <div className="mt-6">
             <span className="block font-urbanist text-[40px] font-semibold leading-none tracking-[-0.035em] text-[#0A0A0B]">Custom</span>
-            <span className="mt-2 block text-[13px] text-[#71717A]">Priced for your academy, with limits set to your size</span>
+            <span className="mt-2 block text-[13px] text-[#71717A]">Priced for your academy</span>
           </div>
 
           <button
@@ -44,31 +132,26 @@ export function CustomPlanCard({ plan, currency, period, previousPlanName, onReq
             Talk to sales
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
+          <a href="#compare" className="mt-4 text-[13px] font-semibold text-[#6C4BFF] hover:underline sm:self-start">
+            Compare {plan.name} with other plans
+          </a>
         </div>
 
-        {/* What's included */}
-        {features.length > 0 && (
-          <div className="border-t border-[#E4DEFF] pt-6 lg:self-center lg:border-l lg:border-t-0 lg:py-2 lg:pl-12">
-            <p className="text-[13px] font-semibold text-[#0A0A0B]">
-              {plan.includesPrevious && previousPlanName ? `Everything in ${previousPlanName}, plus:` : "Key features:"}
-            </p>
-            <ul className="mt-4 grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
-              {features.map((feat, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-[14.5px] leading-[1.45] text-[#3F3F46]">
-                  <span className="mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-[#EDE9FF] text-[#6C4BFF]">
-                    <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
-                  </span>
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-            {plan.features.length > features.length && (
-              <a href="#compare" className="mt-4 inline-block text-[13px] font-semibold text-[#6C4BFF] hover:underline">
-                See everything in {plan.name}
-              </a>
-            )}
-          </div>
-        )}
+        {/* Two lists of details */}
+        <div className="grid gap-8 border-t border-[#E4DEFF] pt-6 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-1">
+          {plan.features.length > 0 && (
+            <div>
+              <p className="text-[13px] font-semibold text-[#0A0A0B]">{featuresTitle}</p>
+              <Bullets items={plan.features} />
+            </div>
+          )}
+          {more.length > 0 && (
+            <div>
+              <p className="text-[13px] font-semibold text-[#0A0A0B]">Also included:</p>
+              <Bullets items={more} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

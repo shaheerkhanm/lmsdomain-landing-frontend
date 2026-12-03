@@ -31,6 +31,10 @@ export interface PricingPlanV2 {
   annualDiscountPercent: number;
   limits: PlanLimits;
   features: string[];
+  /** Custom plans only: longer text on the detailed card under the plan cards */
+  details?: string;
+  /** Custom plans only: second list on the detailed card (blank = worked out from the comparison table) */
+  moreFeatures?: string[];
   includesPrevious: boolean;
   isPopular: boolean;
   isCustom: boolean;

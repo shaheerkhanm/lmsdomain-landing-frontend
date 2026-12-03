@@ -217,19 +217,22 @@ export function PricingView({
     currency === "INR" ? data.hero.subtitle : (data.hero.subtitle || "").replace(/\s*GST invoices/g, " invoicing");
   const popularSlug = plansV2.find((p) => p.isPopular)?.slug;
 
-  // Plans switched to "Custom Plan" in Admin > Pricing get their own wide card under the row,
-  // so the row holds only priced plans and fits itself to 1-4 of them.
+  // Top row: always up to 4 cards. Priced plans first; with fewer than 4 priced plans the
+  // custom plan(s) (e.g. Enterprise) fill the row. Every custom plan also gets a detailed
+  // wide card under the row; with 4 priced plans that wide card is the only place it shows.
   const pricedPlans = plansV2.filter((p) => !p.isCustom);
   const customPlans = plansV2.filter((p) => p.isCustom);
+  const rowPlans = pricedPlans.length >= 4 ? pricedPlans : [...pricedPlans, ...customPlans].slice(0, 4);
+  const lastPriced = pricedPlans.length ? pricedPlans[pricedPlans.length - 1] : undefined;
   const rowLayout =
-    pricedPlans.length >= 4
+    rowPlans.length >= 4
       ? "md:grid-cols-2 lg:grid-cols-4 lg:gap-4"
-      : pricedPlans.length === 3
+      : rowPlans.length === 3
       ? "mx-auto max-w-[1080px] md:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-      : pricedPlans.length === 2
+      : rowPlans.length === 2
       ? "mx-auto max-w-[760px] md:grid-cols-2"
       : "mx-auto max-w-[400px]";
-  const customLayout = pricedPlans.length >= 4 ? "" : pricedPlans.length === 3 ? "mx-auto max-w-[1080px]" : "mx-auto max-w-[760px]";
+  const customLayout = rowPlans.length >= 4 ? "" : rowPlans.length === 3 ? "mx-auto max-w-[1080px]" : "mx-auto max-w-[760px]";
 
   // Answer-first summary with the real starting price (good for search engines and AI answers)
   const selfServe = plansV2.filter((p) => !p.isCustom && typeof p.priceMonthly?.[currency] === "number");
@@ -342,7 +345,7 @@ export function PricingView({
           <div className="mx-auto max-w-[1280px] px-[clamp(16px,3vw,32px)]">
             <h2 className="sr-only">Pricing plans</h2>
             <div className={`grid grid-cols-1 items-stretch gap-5 lg:py-6 ${rowLayout}`}>
-              {pricedPlans.map((plan, idx) => (
+              {rowPlans.map((plan, idx) => (
                 <div key={plan.slug} className={plan.isPopular ? "order-first md:order-none lg:-my-6" : "h-full"}>
                   <PricingCard
                     plan={plan}
@@ -352,7 +355,7 @@ export function PricingView({
                     monthsFree={pricingV2.monthsFree}
                     trialDays={trial}
                     taxLabel={taxLabel}
-                    previousPlanName={idx > 0 ? pricedPlans[idx - 1].name : undefined}
+                    previousPlanName={idx > 0 ? rowPlans[idx - 1].name : undefined}
                     onRequestDemo={(name, slug, billing, curr) => handleOpenDemoModal(name, slug, billing, curr)}
                     index={idx}
                     isResolved={isCurrencyResolved}
@@ -369,7 +372,9 @@ export function PricingView({
                     plan={plan}
                     currency={currency}
                     period={activePeriod}
-                    previousPlanName={pricedPlans.length ? pricedPlans[pricedPlans.length - 1].name : undefined}
+                    previousPlan={lastPriced}
+                    pricedPlans={pricedPlans}
+                    comparison={pricingV2.comparison || []}
                     onRequestDemo={(name, slug, billing, curr) => handleOpenDemoModal(name, slug, billing, curr)}
                   />
                 ))}
