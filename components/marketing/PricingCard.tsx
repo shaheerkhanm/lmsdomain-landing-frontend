@@ -61,6 +61,9 @@ export function PricingCard({
 
   const ctaLabel = isCustomPrice ? "Talk to sales" : `Start ${trialDays}-day free trial`;
   const pop = Boolean(plan.isPopular);
+  // Custom plans (e.g. Enterprise) are dark too, but graphite with a grid, so they don't look like the popular card
+  const dark = !pop && isCustomPrice;
+  const filled = pop || dark;
   void formatLimit; // limits live in the comparison table, not on the card
 
   const FEATURE_COUNT = 5;
@@ -68,7 +71,7 @@ export function PricingCard({
   const more = plan.features.length - features.length;
 
   // Text colours flip on the highlighted (filled) card
-  const t = pop
+  const t = filled
     ? { title: "text-white", body: "text-[#B9B6C8]", muted: "text-[#A09CB3]", price: "text-white", rule: "border-white/10" }
     : { title: "text-[#0A0A0B]", body: "text-[#52525B]", muted: "text-[#71717A]", price: "text-[#0A0A0B]", rule: "border-[#ECECF1]" };
 
@@ -78,9 +81,18 @@ export function PricingCard({
       className={`rv-v4 pc-rise relative isolate flex h-full flex-col rounded-[28px] p-6 font-sans transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-1.5 sm:p-7 ${
         pop
           ? "bg-[linear-gradient(170deg,#1C1538_0%,#130F26_45%,#2B1B7A_100%)] ring-1 ring-white/10 shadow-[0_1px_2px_rgba(16,16,24,0.1),0_34px_64px_-28px_rgba(19,15,38,0.7)] hover:shadow-[0_1px_2px_rgba(16,16,24,0.1),0_44px_74px_-28px_rgba(19,15,38,0.75)] lg:pt-9 lg:pb-9"
+          : dark
+          ? "overflow-hidden bg-[linear-gradient(180deg,#17151F_0%,#0B0A10_100%)] ring-1 ring-white/10 shadow-[0_1px_2px_rgba(16,16,24,0.1),0_30px_56px_-30px_rgba(10,10,16,0.7)] hover:shadow-[0_1px_2px_rgba(16,16,24,0.1),0_40px_66px_-30px_rgba(10,10,16,0.75)]"
           : "border border-[#ECECF1] bg-white shadow-[0_1px_2px_rgba(16,16,24,0.04),0_20px_44px_-30px_rgba(16,16,24,0.3)] hover:shadow-[0_1px_2px_rgba(16,16,24,0.04),0_30px_56px_-28px_rgba(16,16,24,0.35)]"
       }`}
     >
+      {dark && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(180deg,#000_0%,transparent_65%)]" />
+          <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#A78BFA] to-transparent" />
+          <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#6C4BFF] opacity-25 blur-[70px]" />
+        </div>
+      )}
       {/* Name, popular tag, who it's for */}
       {pop && (
         <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#161616] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm ring-[3px] ring-white">
@@ -151,7 +163,7 @@ export function PricingCard({
         type="button"
         onClick={handleCtaClick}
         className={`group mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          pop
+          filled
             ? "bg-white text-[#0A0A0B] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] hover:bg-[#F1EDFF] focus-visible:outline-white"
             : "bg-[#0A0A0B] text-white hover:bg-[#27272A] focus-visible:outline-[#6C4BFF]"
         }`}
@@ -170,10 +182,10 @@ export function PricingCard({
             <li
               key={fIdx}
               style={{ "--d": `${200 + fIdx * 70}ms` } as React.CSSProperties}
-              className={`v5-pop flex items-start gap-2.5 text-[14px] leading-[1.45] ${pop ? "text-[#E4E2EE]" : "text-[#3F3F46]"}`}>
+              className={`v5-pop flex items-start gap-2.5 text-[14px] leading-[1.45] ${filled ? "text-[#E4E2EE]" : "text-[#3F3F46]"}`}>
               <span
                 className={`mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full ${
-                  pop ? "bg-[#6C4BFF] text-white" : "bg-[#F1EDFF] text-[#6C4BFF]"
+                  pop ? "bg-[#6C4BFF] text-white" : dark ? "bg-white/10 text-[#C9BFFF] ring-1 ring-white/15" : "bg-[#F1EDFF] text-[#6C4BFF]"
                 }`}
               >
                 <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
@@ -182,10 +194,18 @@ export function PricingCard({
             </li>
           ))}
         </ul>
-        {more > 0 && (
+        {dark ? (
+          <a
+            href={`#plan-${plan.slug}`}
+            className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#C9BFFF] hover:text-white hover:underline"
+          >
+            See all {plan.name} details
+            <ArrowRight className="h-3.5 w-3.5 rotate-90" />
+          </a>
+        ) : more > 0 && (
           <a
             href="#compare"
-            className={`mt-4 inline-block text-[13px] font-semibold hover:underline ${pop ? "text-[#B9A9FF]" : "text-[#6C4BFF]"}`}
+            className={`mt-4 inline-block text-[13px] font-semibold hover:underline ${filled ? "text-[#B9A9FF]" : "text-[#6C4BFF]"}`}
           >
             + {more} more {more === 1 ? "feature" : "features"}
           </a>
