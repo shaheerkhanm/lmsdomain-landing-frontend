@@ -95,20 +95,19 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-/** Moving background: drifting light, a panning dot pattern and a light sweeping along the top edge. */
+/**
+ * Calm background: a still grid fading out to the left, a soft glow that slowly breathes,
+ * and a faint sheen that crosses the card every few seconds. Still for reduced motion.
+ */
 function Backdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,#0B0A12_0%,#120E24_55%,#1A1240_100%)]" />
-      <div className="cc-light cc-light-1 -right-24 -top-32 h-[420px] w-[520px] bg-[#5B3BF0] opacity-[0.45]" />
-      <div className="cc-light cc-light-2 -bottom-40 -left-24 h-[380px] w-[460px] bg-[#2F5BFF] opacity-[0.28]" />
-      <div className="cc-light cc-light-3 left-[45%] top-[30%] h-[260px] w-[320px] bg-[#8B5CF6]" />
-      <div className="cc-dots absolute inset-0" />
-      {/* keep the text side calm */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_50%,rgba(11,10,18,0.55)_0%,transparent_60%)]" />
-      <div className="absolute inset-x-0 top-0 h-px bg-white/10">
-        <div className="cc-sweep h-px w-1/2" />
-      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,#0E0C18_0%,#141029_55%,#1D1548_100%)]" />
+      <div className="cc-grid absolute inset-0" />
+      <div className="cc-glow absolute -right-32 -top-40 h-[460px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(108,75,255,0.55),transparent)]" />
+      <div className="absolute -bottom-48 left-[20%] h-[360px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(47,91,255,0.22),transparent)]" />
+      <div className="cc-sheen absolute inset-y-0 -left-1/3 w-1/3" />
+      <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#A78BFA]/70 to-transparent" />
     </div>
   );
 }
