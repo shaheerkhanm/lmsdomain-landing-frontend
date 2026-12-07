@@ -9,9 +9,13 @@ import BrandLogo from "@/components/brand/BrandLogo";
  */
 
 export type BrandName =
-  | "Zoom" | "Google Meet" | "Microsoft Teams" | "Stripe" | "Razorpay" | "Paytm" | "DOKU" | "Zapier" | "WhatsApp"
-  | "YouTube" | "Vimeo" | "Twilio" | "AWS" | "Amazon SES" | "SendGrid" | "Mailgun" | "Brevo" | "Cloudflare"
-  | "Google" | "Apple Pay" | "Google Pay" | "Firebase" | "OpenAI";
+  | "Zoom" | "Google Meet" | "Microsoft Teams" | "Stripe" | "Razorpay" | "Paytm" | "Cashfree" | "DOKU" | "Zapier" | "WhatsApp"
+  | "YouTube" | "Vimeo" | "Twilio" | "MSG91" | "Fast2SMS" | "Textlocal"
+  | "AWS" | "Amazon SES" | "SendGrid" | "Mailgun" | "Brevo" | "Cloudflare"
+  | "Google" | "Microsoft" | "OpenID" | "Apple" | "Google Play"
+  | "Apple Pay" | "Google Pay" | "Firebase"
+  | "OpenAI" | "Anthropic" | "Claude" | "Google Gemini" | "Perplexity" | "Mistral AI" | "DeepSeek" | "Meta Llama" | "Hugging Face"
+  | "Offline Payments" | "GST Invoices" | "Mobile OTP" | "SAML SSO" | "SCORM" | "xAPI" | "Public API" | "Webhooks" | "Custom Code";
 
 const BRANDS: Record<BrandName, { src: string; tile?: boolean; inset?: number }> = {
   Zoom: { src: "/brands/zoom.svg" },
@@ -21,13 +25,16 @@ const BRANDS: Record<BrandName, { src: string; tile?: boolean; inset?: number }>
   Zapier: { src: "/brands/zapier.svg" },
   DOKU: { src: "/brands/doku.svg" },
   WhatsApp: { src: "/brands/whatsapp.svg" },
+  Textlocal: { src: "/brands/textlocal.svg" },
   // Marks without their own background sit on a white tile
   Razorpay: { src: "/brands/razorpay.svg", tile: true, inset: 0.22 },
   Paytm: { src: "/brands/paytm.svg", tile: true, inset: 0.1 },
-  // Single-colour marks from Simple Icons (CC0), in each brand's own colour, on a white tile
+  Cashfree: { src: "/brands/cashfree.svg", tile: true, inset: 0.18 },
   YouTube: { src: "/brands/youtube.svg", tile: true, inset: 0.2 },
   Vimeo: { src: "/brands/vimeo.svg", tile: true, inset: 0.2 },
   Twilio: { src: "/brands/twilio.svg", tile: true, inset: 0.2 },
+  MSG91: { src: "/brands/msg91.svg", tile: true, inset: 0.18 },
+  Fast2SMS: { src: "/brands/fast2sms.svg", tile: true, inset: 0.16 },
   AWS: { src: "/brands/aws.svg", tile: true, inset: 0.2 },
   "Amazon SES": { src: "/brands/amazon-ses.svg", tile: true, inset: 0.2 },
   SendGrid: { src: "/brands/sendgrid.svg", tile: true, inset: 0.2 },
@@ -35,10 +42,33 @@ const BRANDS: Record<BrandName, { src: string; tile?: boolean; inset?: number }>
   Brevo: { src: "/brands/brevo.svg", tile: true, inset: 0.2 },
   Cloudflare: { src: "/brands/cloudflare.svg", tile: true, inset: 0.18 },
   Google: { src: "/brands/google.svg", tile: true, inset: 0.22 },
+  Microsoft: { src: "/brands/microsoft.svg", tile: true, inset: 0.2 },
+  OpenID: { src: "/brands/openid.svg", tile: true, inset: 0.18 },
+  Apple: { src: "/brands/apple.svg", tile: true, inset: 0.2 },
+  "Google Play": { src: "/brands/google-play.svg", tile: true, inset: 0.2 },
   "Apple Pay": { src: "/brands/apple-pay.svg", tile: true, inset: 0.16 },
   "Google Pay": { src: "/brands/google-pay.svg", tile: true, inset: 0.16 },
   Firebase: { src: "/brands/firebase.svg", tile: true, inset: 0.2 },
+  // Top AI API Providers
   OpenAI: { src: "/brands/openai.svg", tile: true, inset: 0.2 },
+  Anthropic: { src: "/brands/anthropic.svg", tile: true, inset: 0.2 },
+  Claude: { src: "/brands/claude.svg", tile: true, inset: 0.2 },
+  "Google Gemini": { src: "/brands/google-gemini.svg", tile: true, inset: 0.2 },
+  Perplexity: { src: "/brands/perplexity.svg", tile: true, inset: 0.2 },
+  "Mistral AI": { src: "/brands/mistral.svg", tile: true, inset: 0.2 },
+  DeepSeek: { src: "/brands/deepseek.svg", tile: true, inset: 0.18 },
+  "Meta Llama": { src: "/brands/meta.svg", tile: true, inset: 0.18 },
+  "Hugging Face": { src: "/brands/huggingface.svg", tile: true, inset: 0.18 },
+  // Built-in capabilities
+  "Offline Payments": { src: "/brands/offline-payments.svg", tile: true, inset: 0.2 },
+  "GST Invoices": { src: "/brands/gst-invoices.svg", tile: true, inset: 0.2 },
+  "Mobile OTP": { src: "/brands/mobile-otp.svg", tile: true, inset: 0.2 },
+  "SAML SSO": { src: "/brands/saml-sso.svg", tile: true, inset: 0.2 },
+  SCORM: { src: "/brands/scorm.svg", tile: true, inset: 0.2 },
+  xAPI: { src: "/brands/xapi.svg", tile: true, inset: 0.2 },
+  "Public API": { src: "/brands/public-api.svg", tile: true, inset: 0.2 },
+  Webhooks: { src: "/brands/webhooks.svg", tile: true, inset: 0.2 },
+  "Custom Code": { src: "/brands/custom-code.svg", tile: true, inset: 0.2 },
 };
 
 export const isBrand = (name: string): name is BrandName => name in BRANDS;
@@ -57,7 +87,7 @@ export function BrandMark({ name, size = 24, className, round = false }: { name:
       )}
       style={{ width: size, height: size, padding: pad }}
     >
-      <Image src={b.src} alt={name} width={size} height={size} className="h-full w-full object-contain" />
+      <Image src={b.src} alt={name} width={size} height={size} loading="eager" className="h-full w-full object-contain" />
     </span>
   );
 }

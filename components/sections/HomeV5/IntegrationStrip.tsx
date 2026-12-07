@@ -10,52 +10,40 @@ import { PLAN_LABEL } from "@/content/integrations-editable";
 import { cn } from "@/lib/utils";
 import { Container } from "./primitives";
 
-interface KeySlot {
-  name: string;
-  row: number;
-  col: number;
-  edge?: boolean;
-  hideMobile?: boolean;
-  featuredOrder?: number;
+interface RowSpec {
+  id: string;
+  direction: "left" | "right";
+  durationSec: number;
+  categories: string[];
 }
 
-/* 20 curated integration keycap slots arranged around the center LMS Domain hub (row 1, col 3).
-   Every slot resolves dynamically against live items in `directory` (Admin > Website > Integrations). */
-const KEY_SLOTS: KeySlot[] = [
-  // Row 0 (7 cols)
-  { name: "YouTube", row: 0, col: 0, edge: true },
-  { name: "Google Meet", row: 0, col: 1, featuredOrder: 5 },
-  { name: "Zoom", row: 0, col: 2, featuredOrder: 0 },
-  { name: "Microsoft Teams", row: 0, col: 3 },
-  { name: "Razorpay", row: 0, col: 4, featuredOrder: 1 },
-  { name: "Stripe", row: 0, col: 5, featuredOrder: 4 },
-  { name: "Vimeo", row: 0, col: 6, edge: true },
-  // Row 1 (cols 0..2, center hub at col 3, cols 4..6)
-  { name: "Mailgun", row: 1, col: 0, edge: true, hideMobile: true },
-  { name: "Paytm", row: 1, col: 1 },
-  { name: "WhatsApp Business", row: 1, col: 2, featuredOrder: 2 },
-  // Center hub sits at (1, 3)
-  { name: "Zapier", row: 1, col: 4, featuredOrder: 3 },
-  { name: "Cloudflare Stream", row: 1, col: 5, featuredOrder: 6 },
-  { name: "Twilio SMS", row: 1, col: 6, edge: true, hideMobile: true },
-  // Row 2 (7 cols)
-  { name: "Brevo", row: 2, col: 0, edge: true, hideMobile: true },
-  { name: "DOKU", row: 2, col: 1 },
-  { name: "SendGrid", row: 2, col: 2 },
-  { name: "Push notifications", row: 2, col: 3, featuredOrder: 7 },
-  { name: "Google login", row: 2, col: 4 },
-  { name: "AWS video", row: 2, col: 5 },
-  { name: "OpenAI", row: 2, col: 6, edge: true, hideMobile: true },
+/* Three independent keycap rows moving in alternating directions & speeds:
+   - Row 1 (Left, 34s): Live classrooms, Video & Developer automation
+   - Row 2 (Right, 44s): Payment gateways (Razorpay, Cashfree, Stripe, Paytm, DOKU...) & WhatsApp / SMS
+   - Row 3 (Left, 38s): Top AI API Providers (OpenAI, Claude, Gemini, Perplexity, Mistral, DeepSeek, Meta Llama, Hugging Face), SSO, Email & Push */
+const ROW_SPECS: RowSpec[] = [
+  {
+    id: "row-1",
+    direction: "left",
+    durationSec: 34,
+    categories: ["Live classes", "Video", "Course content", "Automation and developers"],
+  },
+  {
+    id: "row-2",
+    direction: "right",
+    durationSec: 44,
+    categories: ["Payments", "WhatsApp and SMS"],
+  },
+  {
+    id: "row-3",
+    direction: "left",
+    durationSec: 38,
+    categories: ["AI", "Sign-in and SSO", "Email", "Apps and notifications", "Marketing and analytics"],
+  },
 ];
 
-interface ResolvedKey {
-  slot: KeySlot;
-  item: DirectoryItem;
-  distance: number;
-}
-
-/* Homepage: Architectural Keycap Wall (Raycast / Resend / Clerk style) with Motion ripple entrance,
-   gliding active focus ring (`layoutId`), ambient pulse wave, and live tool readout below. */
+/* Homepage: Animated Architectural Keycap Wall (Design A) with 3 counter-moving keycap rows,
+   all live branded integrations (including Cashfree, SMS, SSO & top AI providers), and live readout bar. */
 export function IntegrationStrip({
   items,
   eyebrow,
@@ -69,148 +57,130 @@ export function IntegrationStrip({
 }) {
   const prefersReduced = useReducedMotion();
 
-  const { keys, featuredKeys, totalLive } = useMemo(() => {
+  const { rows, allBranded, totalLive } = useMemo(() => {
     const liveItems = items.filter((x) => x.live);
     const liveBranded = liveItems.filter((x) => isBrand(x.logo));
-    const usedNames = new Set<string>();
+    const usedInRows = new Set<string>();
 
-    const resolved: ResolvedKey[] = [];
-    for (const slot of KEY_SLOTS) {
-      let match = liveBranded.find((x) => x.name === slot.name && !usedNames.has(x.name));
-      if (!match) {
-        match = liveBranded.find((x) => !usedNames.has(x.name));
-      }
-      if (match) {
-        usedNames.add(match.name);
-        const distance = Math.abs(slot.col - 3) + Math.abs(slot.row - 1);
-        resolved.push({ slot, item: match, distance });
-      }
-    }
+    const builtRows = ROW_SPECS.map((spec) => {
+      const rowItems: DirectoryItem[] = [];
+      const seenLogos = new Set<string>();
 
-    const featured = resolved
-      .filter((k) => typeof k.slot.featuredOrder === "number")
-      .sort((a, b) => (a.slot.featuredOrder ?? 99) - (b.slot.featuredOrder ?? 99));
+      for (const item of liveBranded) {
+        if (!spec.categories.includes(item.category)) continue;
+        if (usedInRows.has(item.name) || seenLogos.has(item.logo)) continue;
+        usedInRows.add(item.name);
+        seenLogos.add(item.logo);
+        rowItems.push(item);
+      }
+      return { ...spec, items: rowItems };
+    });
+
+    // Distribute any remaining live branded items evenly so nothing is missed
+    const leftovers = liveBranded.filter((item) => !usedInRows.has(item.name));
+    leftovers.forEach((item, idx) => {
+      const target = builtRows[idx % builtRows.length];
+      if (!target.items.some((x) => x.logo === item.logo)) {
+        target.items.push(item);
+      }
+    });
 
     return {
-      keys: resolved,
-      featuredKeys: featured.length ? featured : resolved.slice(0, 6),
+      rows: builtRows.filter((r) => r.items.length > 0),
+      allBranded: liveBranded,
       totalLive: liveItems.length,
     };
   }, [items]);
 
-  const [activeName, setActiveName] = useState<string>(() => featuredKeys[0]?.item.name || "");
+  const spotlightQueue = useMemo(() => {
+    const preferred = [
+      "Zoom",
+      "Razorpay",
+      "Cashfree",
+      "Anthropic Claude",
+      "Google Gemini",
+      "WhatsApp Business",
+      "Stripe",
+      "OpenAI",
+      "Zapier",
+    ];
+    const picked = preferred
+      .map((name) => allBranded.find((x) => x.name === name))
+      .filter((x): x is DirectoryItem => Boolean(x));
+    return picked.length ? picked : allBranded.slice(0, 8);
+  }, [allBranded]);
+
+  const [activeName, setActiveName] = useState<string>(() => spotlightQueue[0]?.name || "");
   const [userInteracted, setUserInteracted] = useState(false);
 
   useEffect(() => {
-    if (!activeName && featuredKeys[0]) {
-      setActiveName(featuredKeys[0].item.name);
+    if (!activeName && spotlightQueue[0]) {
+      setActiveName(spotlightQueue[0].name);
     }
-  }, [activeName, featuredKeys]);
+  }, [activeName, spotlightQueue]);
 
-  // Ambient cycle across featured core keycaps until visitor hovers/focuses/clicks
   useEffect(() => {
-    if (prefersReduced || userInteracted || featuredKeys.length <= 1) return;
+    if (prefersReduced || userInteracted || spotlightQueue.length <= 1) return;
 
     const timer = setInterval(() => {
       setActiveName((prev) => {
-        const idx = featuredKeys.findIndex((k) => k.item.name === prev);
-        const next = featuredKeys[(idx + 1) % featuredKeys.length];
-        return next ? next.item.name : prev;
+        const idx = spotlightQueue.findIndex((x) => x.name === prev);
+        const next = spotlightQueue[(idx + 1) % spotlightQueue.length];
+        return next ? next.name : prev;
       });
-    }, 3200);
+    }, 3000);
 
     return () => clearInterval(timer);
-  }, [prefersReduced, userInteracted, featuredKeys]);
+  }, [prefersReduced, userInteracted, spotlightQueue]);
 
-  if (keys.length < 6) return null;
+  if (allBranded.length < 6) return null;
 
   const activeItem =
-    keys.find((k) => k.item.name === activeName)?.item || featuredKeys[0]?.item || keys[0].item;
+    allBranded.find((x) => x.name === activeName) || spotlightQueue[0] || allBranded[0];
 
   const handleSelect = (name: string) => {
     setUserInteracted(true);
     setActiveName(name);
   };
 
-  // Split around center slot (index 10 = right after WhatsApp Business at row 1, col 2)
-  const beforeHub = keys.slice(0, 10);
-  const afterHub = keys.slice(10);
+  const renderKeycapTrack = (row: (typeof rows)[number], hidden: boolean) =>
+    row.items.map((item) => {
+      const isActive = !hidden && activeItem?.name === item.name;
 
-  const renderKeycap = (k: ResolvedKey) => {
-    const isActive = activeItem.name === k.item.name;
-    const isEdge = Boolean(k.slot.edge);
-    const delay = prefersReduced ? 0 : 0.04 + k.distance * 0.055;
-
-    return (
-      <motion.button
-        key={k.item.name}
-        type="button"
-        aria-label={`${k.item.name}: ${k.item.text}`}
-        aria-pressed={isActive}
-        onMouseEnter={() => handleSelect(k.item.name)}
-        onFocus={() => handleSelect(k.item.name)}
-        onClick={() => handleSelect(k.item.name)}
-        initial={prefersReduced ? false : { opacity: 0, scale: 0.86, y: 10 }}
-        whileInView={{
-          opacity: isEdge && !isActive ? 0.55 : 1,
-          scale: 1,
-          y: 0,
-        }}
-        viewport={{ once: true, amount: 0.2 }}
-        whileHover={
-          prefersReduced
-            ? undefined
-            : {
-                y: -4,
-                scale: 1.05,
-                opacity: 1,
-                transition: { type: "spring", stiffness: 420, damping: 22, delay: 0 },
-              }
-        }
-        whileTap={
-          prefersReduced
-            ? undefined
-            : {
-                scale: 0.96,
-                transition: { type: "spring", stiffness: 420, damping: 24, delay: 0 },
-              }
-        }
-        transition={{
-          type: "spring",
-          stiffness: 300,
-          damping: 24,
-          delay,
-        }}
-        className={cn(
-          "group relative mx-auto h-[68px] w-[68px] place-items-center rounded-[20px] border bg-white transition-colors duration-200 cursor-pointer sm:h-[82px] sm:w-[82px] sm:rounded-[22px]",
-          k.slot.hideMobile ? "hidden md:grid" : "grid",
-          isActive
-            ? "border-[#6C4BFF] bg-white shadow-[0_16px_32px_-12px_rgba(108,75,255,0.34),inset_0_-2px_0_rgba(108,75,255,0.08)] z-10"
-            : isEdge
-            ? "border-[#ECECF2] bg-[#FAFAFC] shadow-[0_2px_6px_rgba(16,16,24,0.03)] hover:border-[#D4CBFF] hover:bg-white"
-            : "border-[#E8E8EE] shadow-[0_2px_4px_rgba(16,16,24,0.04),0_12px_24px_-12px_rgba(16,16,24,0.14),inset_0_-2px_0_rgba(0,0,0,0.03)] hover:border-[#C7BFFF]"
-        )}
-      >
-        {/* Shared animated focus ring that glides across keys */}
-        {isActive && (
-          <motion.span
-            layoutId={prefersReduced ? undefined : "active-keycap-ring"}
-            transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-[4px] rounded-[23px] ring-2 ring-[#6C4BFF]/25 sm:rounded-[25px]"
-          />
-        )}
-
-        {isBrand(k.item.logo) && (
-          <BrandMark
-            name={k.item.logo}
-            size={40}
-            className="h-[34px] w-[34px] sm:h-[42px] sm:w-[42px]"
-          />
-        )}
-      </motion.button>
-    );
-  };
+      return (
+        <li
+          key={`${hidden ? "dup" : "pri"}-${row.id}-${item.name}`}
+          aria-hidden={hidden || undefined}
+          className="shrink-0 pr-3.5 sm:pr-4"
+        >
+          <button
+            type="button"
+            tabIndex={hidden ? -1 : undefined}
+            title={item.name}
+            aria-label={hidden ? undefined : `${item.name}: ${item.text}`}
+            aria-pressed={hidden ? undefined : isActive}
+            onMouseEnter={() => handleSelect(item.name)}
+            onFocus={() => handleSelect(item.name)}
+            onClick={() => handleSelect(item.name)}
+            className={cn(
+              "group relative grid h-[66px] w-[66px] place-items-center rounded-[19px] border bg-white transition-all duration-200 cursor-pointer sm:h-[80px] sm:w-[80px] sm:rounded-[22px]",
+              "hover:-translate-y-1 hover:scale-[1.05] active:scale-95",
+              isActive
+                ? "border-[#6C4BFF] ring-3 ring-[#6C4BFF]/18 shadow-[0_14px_28px_-10px_rgba(108,75,255,0.34),inset_0_-2px_0_rgba(108,75,255,0.08)]"
+                : "border-[#E8E8EE] shadow-[0_2px_4px_rgba(16,16,24,0.04),0_10px_22px_-12px_rgba(16,16,24,0.14),inset_0_-2px_0_rgba(0,0,0,0.03)] hover:border-[#C7BFFF]"
+            )}
+          >
+            {isBrand(item.logo) && (
+              <BrandMark
+                name={item.logo}
+                size={40}
+                className="h-[34px] w-[34px] sm:h-[40px] sm:w-[40px]"
+              />
+            )}
+          </button>
+        </li>
+      );
+    });
 
   return (
     <section
@@ -228,33 +198,37 @@ export function IntegrationStrip({
           >
             {title}
           </h2>
-          <p className="mx-auto mt-3 max-w-[540px] text-[15.5px] leading-[1.6] text-[#52525B]">
-            Connect your classrooms, payment gateways, WhatsApp and video hosting in minutes — on every plan.
+          <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-[1.6] text-[#52525B]">
+            Live classrooms, Indian &amp; global payment gateways, WhatsApp alerts and top AI models — connected in one place.
           </p>
         </div>
 
-        {/* Architectural Keycap Wall */}
-        <div
+        {/* Architectural Keycap Wall with 3 Differently Moving Rows */}
+        <motion.div
           onMouseLeave={() => setUserInteracted(false)}
-          className="relative mx-auto mt-10 max-w-[820px] px-2 py-6 sm:px-6 sm:py-8"
+          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto mt-10 max-w-[1040px] py-4 sm:py-6"
         >
-          {/* Faint Architectural Grid Backdrop with Radial Fade Mask */}
+          {/* Radially faded hairline grid backdrop */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
                 "linear-gradient(to right, rgba(232,232,240,0.85) 1px, transparent 1px), linear-gradient(to bottom, rgba(232,232,240,0.85) 1px, transparent 1px)",
-              backgroundSize: "106px 106px",
+              backgroundSize: "100px 100px",
               backgroundPosition: "center center",
               WebkitMaskImage:
-                "radial-gradient(ellipse 84% 80% at 50% 50%, #000 52%, transparent 100%)",
+                "radial-gradient(ellipse 84% 82% at 50% 50%, #000 54%, transparent 100%)",
               maskImage:
-                "radial-gradient(ellipse 84% 80% at 50% 50%, #000 52%, transparent 100%)",
+                "radial-gradient(ellipse 84% 82% at 50% 50%, #000 54%, transparent 100%)",
             }}
           />
 
-          {/* Ambient Breathing Violet Halo + Expanding Radar Pulse Wave behind Center Hub */}
+          {/* Ambient center glow + expanding radar wave */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -263,48 +237,56 @@ export function IntegrationStrip({
             {!prefersReduced && (
               <motion.span
                 initial={{ scale: 0.7, opacity: 0.35 }}
-                animate={{ scale: 2.3, opacity: 0 }}
-                transition={{
-                  duration: 3.4,
-                  repeat: Infinity,
-                  ease: "easeOut",
-                }}
-                className="absolute left-1/2 top-1/2 h-[110px] w-[110px] -translate-x-1/2 -translate-y-1/2 rounded-[32px] border border-[#6C4BFF]/35"
+                animate={{ scale: 2.4, opacity: 0 }}
+                transition={{ duration: 3.4, repeat: Infinity, ease: "easeOut" }}
+                className="hidden md:block absolute left-1/2 top-1/2 h-[110px] w-[110px] -translate-x-1/2 -translate-y-1/2 rounded-[32px] border border-[#6C4BFF]/35"
               />
             )}
           </div>
 
-          {/* Keycap Matrix: 4x4 + hub on mobile, 7x3 symmetric around center hub on md+ */}
-          <div className="relative z-10 grid grid-cols-4 items-center gap-3.5 sm:gap-5 md:grid-cols-7">
-            {beforeHub.map(renderKeycap)}
-
-            {/* Center Dark LMS Domain Hub Keycap */}
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0, scale: 0.78 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ type: "spring", stiffness: 280, damping: 20 }}
-              className="order-first col-span-4 mb-2 flex justify-center md:order-none md:col-span-1 md:mb-0"
-            >
-              <div className="relative grid h-[78px] w-[78px] place-items-center rounded-[22px] border-[1.5px] border-[rgba(123,92,255,0.55)] bg-[#0B0A12] shadow-[0_20px_44px_-12px_rgba(108,75,255,0.55),0_0_0_8px_rgba(108,75,255,0.08)] sm:h-[90px] sm:w-[90px] sm:rounded-[26px]">
-                {!prefersReduced && (
-                  <motion.span
-                    aria-hidden="true"
-                    animate={{ opacity: [0.35, 0.75, 0.35] }}
-                    transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute -inset-1 rounded-[25px] bg-[radial-gradient(circle,rgba(123,92,255,0.32),transparent_70%)] blur-md sm:rounded-[29px]"
-                  />
-                )}
-                <LmsDomainMark size={42} className="relative z-10" />
-              </div>
-            </motion.div>
-
-            {afterHub.map(renderKeycap)}
+          {/* Center Dark LMS Domain Hub Keycap (top on mobile, floating center over Row 2 on md+) */}
+          <div className="relative z-20 mb-4 flex justify-center md:pointer-events-none md:absolute md:left-1/2 md:top-1/2 md:mb-0 md:-translate-x-1/2 md:-translate-y-1/2">
+            {/* Soft white halo cushion behind hub on md+ so moving tiles pass cleanly underneath */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute left-1/2 top-1/2 h-[156px] w-[156px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#ffffff_46%,rgba(255,255,255,0.88)_68%,transparent_100%)]"
+            />
+            <div className="relative grid h-[78px] w-[78px] place-items-center rounded-[22px] border-[1.5px] border-[rgba(123,92,255,0.58)] bg-[#0B0A12] shadow-[0_20px_44px_-12px_rgba(108,75,255,0.55),0_0_0_8px_rgba(108,75,255,0.08)] sm:h-[94px] sm:w-[94px] sm:rounded-[26px]">
+              {!prefersReduced && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ opacity: [0.35, 0.78, 0.35] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  className="pointer-events-none absolute -inset-1 rounded-[25px] bg-[radial-gradient(circle,rgba(123,92,255,0.34),transparent_70%)] blur-md sm:rounded-[29px]"
+                />
+              )}
+              <LmsDomainMark size={42} className="relative z-10" />
+            </div>
           </div>
-        </div>
 
-        {/* Clean Readout Bar Below Keycap Wall (Zero tile overlap) */}
-        <div className="mx-auto mt-6 max-w-[580px]">
+          {/* 3 Differently Moving Keycap Rows (pauses per-row on hover/focus) */}
+          <div className="relative z-10 flex flex-col gap-3 sm:gap-4">
+            {rows.map((row) => (
+              <div key={row.id} data-active="" className="logo-marquee overflow-hidden py-1.5">
+                <ul
+                  data-direction={row.direction === "right" ? "right" : undefined}
+                  className="logo-marquee-track items-center"
+                  style={
+                    {
+                      "--marquee-duration": `${row.durationSec}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {renderKeycapTrack(row, false)}
+                  {renderKeycapTrack(row, true)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Animated Live Tool Readout Bar Below */}
+        <div className="mx-auto mt-5 max-w-[600px]">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeItem.name}
@@ -321,7 +303,7 @@ export function IntegrationStrip({
                     <span className="font-urbanist text-[15.5px] font-semibold text-[#0A0A0B]">
                       {activeItem.name}
                     </span>
-                    <span className="rounded-full bg-white border border-[#E8E8EF] px-2 py-0.5 text-[11px] font-medium text-[#52525B]">
+                    <span className="rounded-full border border-[#E8E8EF] bg-white px-2 py-0.5 text-[11px] font-medium text-[#52525B]">
                       {activeItem.connect === "own" ? "Your own account" : "Built in"}
                     </span>
                     {activeItem.plan && PLAN_LABEL[activeItem.plan] && (
