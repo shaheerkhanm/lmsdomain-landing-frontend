@@ -524,6 +524,16 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-marquee-track { animation: none; }
+  .integration-beam-pulse { animation: none; }
+}
+
+@keyframes integration-beam-flow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+.integration-beam-pulse {
+  stroke-dasharray: 8 10;
+  animation: integration-beam-flow 1.4s linear infinite;
 }
 
 /* Mobile app carousel: horizontal scroll without a visible scrollbar */
