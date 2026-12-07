@@ -528,7 +528,7 @@ export function answerDomieQuestion(
 
   return {
     id: "fallback",
-    answer: `I don't have a specific instant answer for "${cleaned}" — I'm trained specifically on LMS Domain features, plans, live classes, mobile apps, payments, and setup.\n\nYou can pick a quick question below, or send your question directly to our team (${defaultContactDetails.email} · ${defaultContactDetails.phone}).`,
+    answer: `I don't have a specific answer for "${cleaned}" — I'm trained specifically on LMS Domain features, plans, live classes, mobile apps, payments, and setup.\n\nYou can pick a quick question below, or send your question directly to our team (${defaultContactDetails.email} · ${defaultContactDetails.phone}).`,
     links: [
       { label: "Ask our team / Book demo", href: "#demo", isDemoTrigger: true },
       { label: "Contact page", href: "/contact" },

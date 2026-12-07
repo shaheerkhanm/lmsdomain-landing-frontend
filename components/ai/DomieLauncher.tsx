@@ -220,7 +220,7 @@ export function DomieLauncher() {
                   </div>
                   <div className="flex items-center gap-1.5 text-[11.5px] text-[#A1A1AA] mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                    <span className="truncate">Instant answers · LMS Domain</span>
+                    <span className="truncate">LMS Domain</span>
                   </div>
                 </div>
               </div>
