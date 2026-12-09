@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BrandMark, LmsDomainMark, isBrand } from "@/components/brand/PartnerMarks";
+import { BrandMark, isBrand } from "@/components/brand/PartnerMarks";
 import type { DirectoryItem } from "@/content/integrations";
 import { PLAN_LABEL } from "@/content/integrations-editable";
 import { cn } from "@/lib/utils";
@@ -210,7 +210,7 @@ export function IntegrationStrip({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto mt-10 max-w-[1040px] py-4 sm:py-6"
+          className="relative mx-auto mt-10 max-w-[1040px] py-2 sm:py-4"
         >
           {/* Radially faded hairline grid backdrop */}
           <div
@@ -228,41 +228,11 @@ export function IntegrationStrip({
             }}
           />
 
-          {/* Ambient center glow + expanding radar wave */}
+          {/* Soft ambient violet glow behind the keycap rows */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-          >
-            <div className="h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(108,75,255,0.14),transparent_68%)]" />
-            {!prefersReduced && (
-              <motion.span
-                initial={{ scale: 0.7, opacity: 0.35 }}
-                animate={{ scale: 2.4, opacity: 0 }}
-                transition={{ duration: 3.4, repeat: Infinity, ease: "easeOut" }}
-                className="hidden md:block absolute left-1/2 top-1/2 h-[110px] w-[110px] -translate-x-1/2 -translate-y-1/2 rounded-[32px] border border-[#6C4BFF]/35"
-              />
-            )}
-          </div>
-
-          {/* Center Dark LMS Domain Hub Keycap (top on mobile, floating center over Row 2 on md+) */}
-          <div className="relative z-20 mb-4 flex justify-center md:pointer-events-none md:absolute md:left-1/2 md:top-1/2 md:mb-0 md:-translate-x-1/2 md:-translate-y-1/2">
-            {/* Soft white halo cushion behind hub on md+ so moving tiles pass cleanly underneath */}
-            <div
-              aria-hidden="true"
-              className="hidden md:block absolute left-1/2 top-1/2 h-[156px] w-[156px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#ffffff_46%,rgba(255,255,255,0.88)_68%,transparent_100%)]"
-            />
-            <div className="relative grid h-[78px] w-[78px] place-items-center rounded-[22px] border-[1.5px] border-[rgba(123,92,255,0.58)] bg-[#0B0A12] shadow-[0_20px_44px_-12px_rgba(108,75,255,0.55),0_0_0_8px_rgba(108,75,255,0.08)] sm:h-[94px] sm:w-[94px] sm:rounded-[26px]">
-              {!prefersReduced && (
-                <motion.span
-                  aria-hidden="true"
-                  animate={{ opacity: [0.35, 0.78, 0.35] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-                  className="pointer-events-none absolute -inset-1 rounded-[25px] bg-[radial-gradient(circle,rgba(123,92,255,0.34),transparent_70%)] blur-md sm:rounded-[29px]"
-                />
-              )}
-              <LmsDomainMark size={42} className="relative z-10" />
-            </div>
-          </div>
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,75,255,0.1),transparent_70%)]"
+          />
 
           {/* 3 Differently Moving Keycap Rows (pauses per-row on hover/focus) */}
           <div className="relative z-10 flex flex-col gap-3 sm:gap-4">
