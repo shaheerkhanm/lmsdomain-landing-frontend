@@ -17,33 +17,35 @@ interface RowSpec {
   categories: string[];
 }
 
-/* Three independent keycap rows moving in alternating directions & speeds:
-   - Row 1 (Left, 34s): Live classrooms, Video & Developer automation
-   - Row 2 (Right, 44s): Payment gateways (Razorpay, Cashfree, Stripe, Paytm, DOKU...) & WhatsApp / SMS
-   - Row 3 (Left, 38s): Top AI API Providers (OpenAI, Anthropic Claude, Google Gemini), SSO, Email & Push */
+/* Two balanced counter-moving keycap pill rows (distinct speeds & opposite directions):
+   - Row 1 (Left, 58s): Live classrooms, Top AI providers, Video, Sign-in/SSO, Course content & Developers
+   - Row 2 (Right, 68s): Payment gateways (Razorpay, Cashfree, Paytm, Stripe, Apple Pay...), WhatsApp/SMS & Email */
 const ROW_SPECS: RowSpec[] = [
   {
     id: "row-1",
     direction: "left",
-    durationSec: 34,
-    categories: ["Live classes", "Video", "Course content", "Automation and developers"],
+    durationSec: 58,
+    categories: [
+      "Live classes",
+      "AI",
+      "Video",
+      "Sign-in and SSO",
+      "Course content",
+      "Automation and developers",
+      "Apps and notifications",
+      "Marketing and analytics",
+    ],
   },
   {
     id: "row-2",
     direction: "right",
-    durationSec: 44,
-    categories: ["Payments", "WhatsApp and SMS"],
-  },
-  {
-    id: "row-3",
-    direction: "left",
-    durationSec: 38,
-    categories: ["AI", "Sign-in and SSO", "Email", "Apps and notifications", "Marketing and analytics"],
+    durationSec: 68,
+    categories: ["Payments", "WhatsApp and SMS", "Email"],
   },
 ];
 
-/* Homepage: Animated Architectural Keycap Wall (Design A) with 3 counter-moving keycap rows,
-   all live branded integrations (including Cashfree, SMS, SSO & top AI providers), and live readout bar. */
+/* Homepage: 2-Row Counter-Moving Architectural Integration Wall with original brand marks,
+   live names & categories, pause-on-hover per row, and interactive detail readout bar. */
 export function IntegrationStrip({
   items,
   eyebrow,
@@ -61,10 +63,10 @@ export function IntegrationStrip({
     const liveItems = items.filter((x) => x.live);
     const liveBranded = liveItems.filter((x) => isBrand(x.logo));
     const usedInRows = new Set<string>();
+    const seenLogos = new Set<string>();
 
     const builtRows = ROW_SPECS.map((spec) => {
       const rowItems: DirectoryItem[] = [];
-      const seenLogos = new Set<string>();
 
       for (const item of liveBranded) {
         if (!spec.categories.includes(item.category)) continue;
@@ -76,13 +78,14 @@ export function IntegrationStrip({
       return { ...spec, items: rowItems };
     });
 
-    // Distribute any remaining live branded items evenly so nothing is missed
-    const leftovers = liveBranded.filter((item) => !usedInRows.has(item.name));
+    // Distribute any uncategorized unique-logo live integrations evenly
+    const leftovers = liveBranded.filter(
+      (item) => !usedInRows.has(item.name) && !seenLogos.has(item.logo)
+    );
     leftovers.forEach((item, idx) => {
       const target = builtRows[idx % builtRows.length];
-      if (!target.items.some((x) => x.logo === item.logo)) {
-        target.items.push(item);
-      }
+      seenLogos.add(item.logo);
+      target.items.push(item);
     });
 
     return {
@@ -151,7 +154,7 @@ export function IntegrationStrip({
         <li
           key={`${hidden ? "dup" : "pri"}-${row.id}-${item.name}`}
           aria-hidden={hidden || undefined}
-          className="shrink-0 pr-3.5 sm:pr-4"
+          className="shrink-0 pr-3 sm:pr-4"
         >
           <button
             type="button"
@@ -163,20 +166,28 @@ export function IntegrationStrip({
             onFocus={() => handleSelect(item.name)}
             onClick={() => handleSelect(item.name)}
             className={cn(
-              "group relative grid h-[66px] w-[66px] place-items-center rounded-[19px] border bg-white transition-all duration-200 cursor-pointer sm:h-[80px] sm:w-[80px] sm:rounded-[22px]",
-              "hover:-translate-y-1 hover:scale-[1.05] active:scale-95",
+              "group relative flex items-center gap-3 rounded-[18px] border bg-white/95 px-3.5 py-2.5 text-left transition-all duration-200 cursor-pointer sm:px-4 sm:py-3 sm:rounded-[20px]",
+              "hover:-translate-y-0.5 active:scale-[0.98]",
               isActive
-                ? "border-[#6C4BFF] ring-3 ring-[#6C4BFF]/18 shadow-[0_14px_28px_-10px_rgba(108,75,255,0.34),inset_0_-2px_0_rgba(108,75,255,0.08)]"
-                : "border-[#E8E8EE] shadow-[0_2px_4px_rgba(16,16,24,0.04),0_10px_22px_-12px_rgba(16,16,24,0.14),inset_0_-2px_0_rgba(0,0,0,0.03)] hover:border-[#C7BFFF]"
+                ? "border-[#6C4BFF] ring-3 ring-[#6C4BFF]/16 shadow-[0_14px_28px_-12px_rgba(108,75,255,0.3)]"
+                : "border-[#E8E8EE] shadow-[0_2px_4px_rgba(16,16,24,0.03),0_10px_20px_-14px_rgba(16,16,24,0.12),inset_0_-1.5px_0_rgba(0,0,0,0.025)] hover:border-[#C7BFFF]"
             )}
           >
             {isBrand(item.logo) && (
               <BrandMark
                 name={item.logo}
-                size={40}
-                className="h-[34px] w-[34px] sm:h-[40px] sm:w-[40px]"
+                size={36}
+                className="h-[32px] w-[32px] sm:h-[36px] sm:w-[36px]"
               />
             )}
+            <span className="min-w-0 whitespace-nowrap pr-0.5">
+              <span className="block font-urbanist text-[14px] font-semibold leading-tight text-[#0A0A0B] sm:text-[14.5px]">
+                {item.name}
+              </span>
+              <span className="mt-0.5 block text-[11px] font-medium leading-tight text-[#71717A]">
+                {item.category}
+              </span>
+            </span>
           </button>
         </li>
       );
@@ -203,14 +214,14 @@ export function IntegrationStrip({
           </p>
         </div>
 
-        {/* Architectural Keycap Wall with 3 Differently Moving Rows */}
+        {/* 2-Row Counter-Moving Integration Wall */}
         <motion.div
           onMouseLeave={() => setUserInteracted(false)}
           initial={prefersReduced ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto mt-10 max-w-[1040px] py-2 sm:py-4"
+          className="relative mx-auto mt-10 max-w-[1140px] py-2 sm:py-3"
         >
           {/* Radially faded hairline grid backdrop */}
           <div
@@ -228,16 +239,16 @@ export function IntegrationStrip({
             }}
           />
 
-          {/* Soft ambient violet glow behind the keycap rows */}
+          {/* Soft ambient violet glow behind the 2 rows */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,75,255,0.1),transparent_70%)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(108,75,255,0.11),transparent_70%)]"
           />
 
-          {/* 3 Differently Moving Keycap Rows (pauses per-row on hover/focus) */}
-          <div className="relative z-10 flex flex-col gap-3 sm:gap-4">
+          {/* 2 Differently Moving Rows (pauses per-row on hover/focus) */}
+          <div className="relative z-10 flex flex-col gap-3.5 sm:gap-4">
             {rows.map((row) => (
-              <div key={row.id} data-active="" className="logo-marquee overflow-hidden py-1.5">
+              <div key={row.id} data-active="" className="logo-marquee overflow-hidden py-2">
                 <ul
                   data-direction={row.direction === "right" ? "right" : undefined}
                   className="logo-marquee-track items-center"
