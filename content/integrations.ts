@@ -455,9 +455,4 @@ export const DIRECTORY: DirectoryItem[] = [
   d("OpenAI", "AI", "GPT models powering Domie AI workflows.", "pro", "built", true, "", "OpenAI"),
   d("Anthropic Claude", "AI", "Claude models for nuanced course drafting and grounded learner Q&A.", "pro", "built", true, "", "Claude"),
   d("Google Gemini", "AI", "Gemini models for fast multimodal syllabus and academy assistance.", "pro", "built", true, "", "Google Gemini"),
-  d("Perplexity", "AI", "Citation-focused AI search and structured knowledge synthesis.", "pro", "built", true, "", "Perplexity"),
-  d("Mistral AI", "AI", "Fast multilingual European AI models for global academies.", "pro", "built", true, "", "Mistral AI"),
-  d("DeepSeek", "AI", "High-efficiency reasoning models for technical and STEM tutoring.", "pro", "built", true, "", "DeepSeek"),
-  d("Meta Llama", "AI", "Open-weights Llama models supported for flexible deployments.", "pro", "built", true, "", "Meta Llama"),
-  d("Hugging Face", "AI", "Open model hub support for specialized educational models.", "pro", "built", true, "", "Hugging Face"),
 ];

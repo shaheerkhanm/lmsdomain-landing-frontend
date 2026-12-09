@@ -20,7 +20,7 @@ interface RowSpec {
 /* Three independent keycap rows moving in alternating directions & speeds:
    - Row 1 (Left, 34s): Live classrooms, Video & Developer automation
    - Row 2 (Right, 44s): Payment gateways (Razorpay, Cashfree, Stripe, Paytm, DOKU...) & WhatsApp / SMS
-   - Row 3 (Left, 38s): Top AI API Providers (OpenAI, Claude, Gemini, Perplexity, Mistral, DeepSeek, Meta Llama, Hugging Face), SSO, Email & Push */
+   - Row 3 (Left, 38s): Top AI API Providers (OpenAI, Anthropic Claude, Google Gemini), SSO, Email & Push */
 const ROW_SPECS: RowSpec[] = [
   {
     id: "row-1",

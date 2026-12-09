@@ -14,7 +14,7 @@ export type BrandName =
   | "AWS" | "Amazon SES" | "SendGrid" | "Mailgun" | "Brevo" | "Cloudflare"
   | "Google" | "Microsoft" | "OpenID" | "Apple" | "Google Play"
   | "Apple Pay" | "Google Pay" | "Firebase"
-  | "OpenAI" | "Anthropic" | "Claude" | "Google Gemini" | "Perplexity" | "Mistral AI" | "DeepSeek" | "Meta Llama" | "Hugging Face"
+  | "OpenAI" | "Anthropic" | "Claude" | "Google Gemini"
   | "Offline Payments" | "GST Invoices" | "Mobile OTP" | "SAML SSO" | "SCORM" | "xAPI" | "Public API" | "Webhooks" | "Custom Code";
 
 const BRANDS: Record<BrandName, { src: string; tile?: boolean; inset?: number }> = {
@@ -54,11 +54,6 @@ const BRANDS: Record<BrandName, { src: string; tile?: boolean; inset?: number }>
   Anthropic: { src: "/brands/anthropic.svg", tile: true, inset: 0.2 },
   Claude: { src: "/brands/claude.svg", tile: true, inset: 0.2 },
   "Google Gemini": { src: "/brands/google-gemini.svg", tile: true, inset: 0.2 },
-  Perplexity: { src: "/brands/perplexity.svg", tile: true, inset: 0.2 },
-  "Mistral AI": { src: "/brands/mistral.svg", tile: true, inset: 0.2 },
-  DeepSeek: { src: "/brands/deepseek.svg", tile: true, inset: 0.18 },
-  "Meta Llama": { src: "/brands/meta.svg", tile: true, inset: 0.18 },
-  "Hugging Face": { src: "/brands/huggingface.svg", tile: true, inset: 0.18 },
   // Built-in capabilities
   "Offline Payments": { src: "/brands/offline-payments.svg", tile: true, inset: 0.2 },
   "GST Invoices": { src: "/brands/gst-invoices.svg", tile: true, inset: 0.2 },
