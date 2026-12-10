@@ -59,7 +59,7 @@ export function IntegrationStrip({
 }) {
   const prefersReduced = useReducedMotion();
 
-  const { rows, allBranded, totalLive } = useMemo(() => {
+  const { rows, allBranded } = useMemo(() => {
     const liveItems = items.filter((x) => x.live);
     const liveBranded = liveItems.filter((x) => isBrand(x.logo));
     const usedInRows = new Set<string>();
@@ -91,7 +91,6 @@ export function IntegrationStrip({
     return {
       rows: builtRows.filter((r) => r.items.length > 0),
       allBranded: liveBranded,
-      totalLive: liveItems.length,
     };
   }, [items]);
 
@@ -308,7 +307,7 @@ export function IntegrationStrip({
             href="/integrations"
             className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-5 py-2.5 text-[14.5px] font-semibold text-[#0A0A0B] transition-colors hover:border-[#0A0A0B]"
           >
-            {linkLabel} ({totalLive}+) <ArrowUpRight className="h-4 w-4" />
+            {linkLabel} <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </Container>
