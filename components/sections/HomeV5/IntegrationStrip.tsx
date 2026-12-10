@@ -8,7 +8,7 @@ import { BrandMark, isBrand } from "@/components/brand/PartnerMarks";
 import type { DirectoryItem } from "@/content/integrations";
 import { PLAN_LABEL } from "@/content/integrations-editable";
 import { cn } from "@/lib/utils";
-import { Container } from "./primitives";
+import { Container, SectionHeading } from "./primitives";
 
 interface RowSpec {
   id: string;
@@ -195,24 +195,15 @@ export function IntegrationStrip({
 
   return (
     <section
-      aria-labelledby="integrations-strip-title"
+      aria-label={eyebrow}
       className="bg-white py-[clamp(64px,8vw,108px)]"
     >
       <Container>
-        <div className="text-center">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#6C4BFF]">
-            {eyebrow}
-          </p>
-          <h2
-            id="integrations-strip-title"
-            className="mx-auto mt-3 max-w-[720px] font-urbanist text-[clamp(26px,3.6vw,42px)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0A0A0B] [text-wrap:balance]"
-          >
-            {title}
-          </h2>
-          <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-[1.6] text-[#52525B]">
-            Live classrooms, Indian &amp; global payment gateways, WhatsApp alerts and top AI models — connected in one place.
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={eyebrow}
+          title={title}
+          subtitle="Live classrooms, Indian & global payment gateways, WhatsApp alerts and top AI models — connected in one place."
+        />
 
         {/* 2-Row Counter-Moving Integration Wall */}
         <motion.div
