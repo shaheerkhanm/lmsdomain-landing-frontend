@@ -8,6 +8,14 @@ import React, { useEffect, useRef } from "react";
  * - when the form opened; a send within a few seconds is a bot
  * Spread `trapFields()` into the payload and render `trap` inside the <form>.
  */
+const timeZone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export function useSpamTrap() {
   const startedAt = useRef(0);
   const input = useRef<HTMLInputElement>(null);
@@ -19,6 +27,8 @@ export function useSpamTrap() {
   const trapFields = () => ({
     hp: input.current?.value || "",
     formStartedAt: startedAt.current || undefined,
+    // The visitor's time zone (e.g. Asia/Kolkata): shown on the lead next to the IP location
+    tz: timeZone(),
   });
 
   const trap = (
