@@ -277,7 +277,6 @@ function scrollToY(y: number) {
 /** Domie AI (Pro). Text from Admin > Home > Domie AI; the three tools keep their scenes by position. */
 export function AiSection({ data = HOME_DEFAULTS.ai }: { data?: HomeSections["ai"] }) {
   const tabs = TABS.map((t, i) => ({ ...t, label: data.tools[i]?.label || t.label, desc: data.tools[i]?.text || t.desc }));
-  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<TabId>("helpdesk");
   const [pinned, setPinned] = useState(false); // desktop: scroll drives the tabs
@@ -291,55 +290,6 @@ export function AiSection({ data = HOME_DEFAULTS.ai }: { data?: HomeSections["ai
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // Scroll-linked inset-to-fullbleed Light -> Dark -> Light panel reveal (respects reduced motion)
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.style.setProperty("--ai-inset", "0px");
-      el.style.setProperty("--ai-radius", "0px");
-      return;
-    }
-
-    let raf = 0;
-    const apply = () => {
-      raf = 0;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      const vw = window.innerWidth || 1200;
-
-      // Entry: rect.top travels from bottom edge (0.98 * vh) to upper stage (0.14 * vh)
-      const entryP = Math.max(0, Math.min(1, (vh * 0.98 - rect.top) / Math.max(1, vh * 0.84)));
-      // Exit: rect.bottom travels from 0.92 * vh to 0.08 * vh
-      const exitP = Math.max(0, Math.min(1, (rect.bottom - vh * 0.08) / Math.max(1, vh * 0.84)));
-
-      const openP = Math.min(entryP, exitP);
-      // Smoothstep easing for organic expansion/contraction
-      const eased = openP * openP * (3 - 2 * openP);
-
-      const maxInset = vw >= 768 ? 52 : 16;
-      const maxRadius = vw >= 768 ? 44 : 28;
-      const inset = (1 - eased) * maxInset;
-      const radius = (1 - eased) * maxRadius;
-
-      el.style.setProperty("--ai-inset", `${inset.toFixed(1)}px`);
-      el.style.setProperty("--ai-radius", `${radius.toFixed(1)}px`);
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(apply);
-    };
-
-    apply();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
   }, []);
 
   // Scroll position → active tab
@@ -394,15 +344,7 @@ export function AiSection({ data = HOME_DEFAULTS.ai }: { data?: HomeSections["ai
   const View = VIEWS[active];
 
   return (
-    <div className="bg-white">
-      <section
-        ref={sectionRef}
-        id="domie-ai"
-        className="relative isolate bg-[#07070B] text-white will-change-[clip-path]"
-        style={{
-          clipPath: "inset(0px var(--ai-inset, 0px) 0px var(--ai-inset, 0px) round var(--ai-radius, 0px))",
-        }}
-      >
+    <section id="domie-ai" className="relative isolate bg-[#07070B] text-white">
       {/* Scroll track: tall on desktop so the sticky stage stays pinned through all three tabs */}
       <div ref={trackRef} className={cn("relative", pinned && "h-[calc(100vh+210vh)]")}>
         <div
@@ -569,7 +511,6 @@ export function AiSection({ data = HOME_DEFAULTS.ai }: { data?: HomeSections["ai
           </Link>
         </div>
       </div>
-      </section>
-    </div>
+    </section>
   );
 }
