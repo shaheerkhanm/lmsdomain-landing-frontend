@@ -8,6 +8,7 @@ import { Loader2, AlertCircle, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { useSpamTrap } from "./useSpamTrap";
+import { useEnquiryRecaptcha } from "./useEnquiryRecaptcha";
 
 export const COUNTRY_CODES = [
   { code: "+91", label: "+91 (IN)", digits: "91" },
@@ -80,6 +81,7 @@ export function DemoForm({
 
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const { trap, trapFields } = useSpamTrap();
+  const recaptcha = useEnquiryRecaptcha();
 
   const {
     register,
@@ -122,6 +124,14 @@ export function DemoForm({
       return;
     }
 
+    const robotCheck = recaptcha.check();
+    if (!robotCheck.ok) {
+      const msg = "Please tick \"I'm not a robot\" and send again.";
+      setNetworkError(msg);
+      toast.error(msg, { richColors: true });
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       setNetworkError(null);
@@ -158,6 +168,7 @@ export function DemoForm({
         page: typeof window !== "undefined" ? window.location.pathname : "",
         type: 1, // 1 = Request Demo / Contact enquiry
         ...trapFields(),
+        recaptchaToken: robotCheck.token,
       };
 
       const res = await fetch("/api/enquiry", {
@@ -180,6 +191,7 @@ export function DemoForm({
       } else {
         const errorMsg =
           response?.message || "Unable to submit enquiry. Please verify your details and retry.";
+        recaptcha.reset(); // a tick can be used once
         setNetworkError(errorMsg);
         toast.error(errorMsg, { richColors: true });
       }
@@ -514,6 +526,8 @@ export function DemoForm({
                 {privacyNote}
               </p>
             )}
+
+            {recaptcha.widget && <div className={isModal ? "sm:col-span-2" : ""}>{recaptcha.widget}</div>}
 
             {/* Action Bar */}
             <div className={isModal ? "sm:col-span-2 pt-2" : "pt-2 flex items-center justify-end gap-3"}>

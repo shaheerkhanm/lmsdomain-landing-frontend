@@ -31,6 +31,7 @@ export type RecaptchaState = "loading" | "ready" | "error";
 export function useRecaptcha(siteKey: string, onFailure: () => void) {
   const [state, setState] = useState<RecaptchaState>("loading");
   const widgetId = useRef<number | null>(null);
+  const renderedIn = useRef<HTMLElement | null>(null); // the box a widget was drawn in
   const containerRef = useRef<HTMLDivElement>(null);
   const onFailureRef = useRef(onFailure);
   onFailureRef.current = onFailure;
@@ -44,12 +45,15 @@ export function useRecaptcha(siteKey: string, onFailure: () => void) {
     const grecaptcha = window.grecaptcha;
     if (!grecaptcha?.ready) return failed();
     grecaptcha.ready(() => {
-      if (widgetId.current !== null || !containerRef.current) {
+      // Already drawn in this box (or no box yet): nothing to do. A new box (the form
+      // was hidden and shown again) gets a new widget.
+      if (!containerRef.current || (widgetId.current !== null && renderedIn.current === containerRef.current)) {
         setState("ready");
         return;
       }
       try {
         widgetId.current = grecaptcha.render(containerRef.current, { sitekey: siteKey });
+        renderedIn.current = containerRef.current;
         setState("ready");
       } catch {
         failed();
