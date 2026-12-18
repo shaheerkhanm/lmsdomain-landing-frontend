@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, ArrowRight, ArrowLeft, Loader2, Sparkles, AlertCircle } from "lucide-react";
 import type { CustomPlanFormConfig } from "@/types/content";
+import { useSpamTrap } from "../useSpamTrap";
 
 interface CustomPlanEnquiryFormProps {
   formConfig: CustomPlanFormConfig;
@@ -11,6 +12,7 @@ interface CustomPlanEnquiryFormProps {
 
 export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const { trap, trapFields } = useSpamTrap();
   const [direction, setDirection] = useState<1 | -1>(1);
 
   // Form Fields State
@@ -171,6 +173,7 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
       message: message.trim() || undefined,
       type: 3,
       page: "/custom-lms",
+      ...trapFields(),
     };
 
     try {
@@ -300,6 +303,7 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
               )}
 
               <form onSubmit={handleSubmit} noValidate>
+                {trap}
                 <AnimatePresence mode="wait">
                   {/* ================= STEP 1: ABOUT YOU ================= */}
                   {step === 1 && (

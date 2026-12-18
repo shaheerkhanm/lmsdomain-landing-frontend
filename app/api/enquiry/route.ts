@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/client";
 
+const clientIpOf = (request: Request) => {
+  const real = request.headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  const chain = (request.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return chain[chain.length - 1] || "";
+};
+
 export async function POST(request: Request) {
   try {
     const baseUrl = getBackendBaseUrl();
@@ -18,6 +25,9 @@ export async function POST(request: Request) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        // The visitor's IP for the backend's per-visitor limit (nginx sets x-real-ip;
+        // otherwise the last x-forwarded-for entry, the one our proxy added)
+        "x-client-ip": clientIpOf(request),
       },
       body: JSON.stringify(body),
     });
