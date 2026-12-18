@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Loader2, AlertCircle, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import BrandLogo from "@/components/brand/BrandLogo";
+import { useSpamTrap } from "./useSpamTrap";
 
 export const COUNTRY_CODES = [
   { code: "+91", label: "+91 (IN)", digits: "91" },
@@ -78,6 +79,7 @@ export function DemoForm({
   const [networkError, setNetworkError] = useState<string | null>(null);
 
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const { trap, trapFields } = useSpamTrap();
 
   const {
     register,
@@ -155,6 +157,7 @@ export function DemoForm({
           : initialSubject || `Demo request: ${formData.organizationName.trim()}`,
         page: typeof window !== "undefined" ? window.location.pathname : "",
         type: 1, // 1 = Request Demo / Contact enquiry
+        ...trapFields(),
       };
 
       const res = await fetch("/api/enquiry", {
@@ -291,6 +294,7 @@ export function DemoForm({
             noValidate
             className={isModal ? "grid gap-x-3 gap-y-4 text-left sm:grid-cols-2" : "space-y-5 text-left"}
           >
+            {trap}
             {/* Active Plan Indicator Badge (if ?plan= is present) */}
             {activePlan && (
               <div className="sm:col-span-2 inline-flex w-fit items-center gap-2 px-3 py-1.5 rounded-full bg-[#F1EDFF] text-xs font-semibold text-[#6C4BFF]">
