@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Check, ArrowRight, ArrowLeft, Loader2, Sparkles, AlertCircle } from "lucide-react";
 import type { CustomPlanFormConfig } from "@/types/content";
 import { useSpamTrap } from "../useSpamTrap";
+import { useEnquiryRecaptcha } from "../useEnquiryRecaptcha";
 
 interface CustomPlanEnquiryFormProps {
   formConfig: CustomPlanFormConfig;
@@ -13,6 +14,7 @@ interface CustomPlanEnquiryFormProps {
 export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const { trap, trapFields } = useSpamTrap();
+  const recaptcha = useEnquiryRecaptcha();
   const [direction, setDirection] = useState<1 | -1>(1);
 
   // Form Fields State
@@ -156,6 +158,11 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateStep3()) return;
+    const robotCheck = recaptcha.check();
+    if (!robotCheck.ok) {
+      setServerError("Please tick \"I'm not a robot\" and send again.");
+      return;
+    }
 
     setIsSubmitting(true);
     setServerError(null);
@@ -174,6 +181,7 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
       type: 3,
       page: "/custom-lms",
       ...trapFields(),
+      recaptchaToken: robotCheck.token,
     };
 
     try {
@@ -188,6 +196,7 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
       if (res.ok && (data?.status === "SUCCESS" || data?.success || data?.status === true)) {
         setSubmitted(true);
       } else {
+        recaptcha.reset(); // a tick can be used once
         setServerError(
           data?.message || "Something went wrong sending your enquiry. Please try again."
         );
@@ -620,6 +629,8 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
                         </label>
                         {errors.consent && <p className="text-[11px] text-red-500 mt-1">{errors.consent}</p>}
                       </div>
+
+                      {recaptcha.widget && <div className="pt-4">{recaptcha.widget}</div>}
 
                       <div className="pt-4 flex items-center justify-between">
                         <button
