@@ -14,7 +14,12 @@ const loadSiteKey = () => {
   if (!configPromise) {
     configPromise = fetch("/api/enquiry/config")
       .then((r) => r.json())
-      .then((d) => (typeof d?.recaptchaSiteKey === "string" ? d.recaptchaSiteKey : ""))
+      // Live, nginx sends /api/* straight to the backend ({ data: { recaptchaSiteKey } });
+      // elsewhere the site's own route answers ({ recaptchaSiteKey })
+      .then((d) => {
+        const key = d?.data?.recaptchaSiteKey ?? d?.recaptchaSiteKey;
+        return typeof key === "string" && /^[A-Za-z0-9_-]{20,80}$/.test(key) ? key : "";
+      })
       .catch(() => "");
   }
   return configPromise;
