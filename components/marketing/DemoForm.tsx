@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Loader2, AlertCircle, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { useSpamTrap } from "./useSpamTrap";
 import { useEnquiryRecaptcha } from "./useEnquiryRecaptcha";
@@ -180,6 +181,7 @@ export function DemoForm({
       const response = await res.json().catch(() => null);
 
       if (res.ok && response && response.success !== false) {
+        trackEvent("generate_lead", { form: "demo", plan: activePlan || undefined, page_path: window.location.pathname });
         toast.success("Enquiry submitted successfully! Our team will contact you shortly.", {
           richColors: true,
           duration: 5000,
