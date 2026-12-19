@@ -15,6 +15,7 @@ import { getSiteNavigation, getBlogPosts, getHomeSection } from "@/lib/api/conte
 import { FinalCtaProvider } from "@/components/sections/HomeV5/FinalCtaContext";
 import { MotionConfig } from "motion/react";
 import DemoHashListener from "@/components/marketing/DemoHashListener";
+import Analytics from "@/components/analytics/Analytics";
 
 const urbanist = localFont({
   src: [
@@ -183,6 +184,7 @@ export default async function RootLayout({
               <DemoHashListener />
               <Toaster position="bottom-right" />
               <Footer />
+              <Analytics />
             </MotionConfig>
             </FinalCtaProvider>
           </PageVisibilityProvider>

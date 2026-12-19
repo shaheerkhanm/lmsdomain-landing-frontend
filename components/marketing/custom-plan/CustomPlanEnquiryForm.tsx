@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, ArrowRight, ArrowLeft, Loader2, Sparkles, AlertCircle } from "lucide-react";
 import type { CustomPlanFormConfig } from "@/types/content";
@@ -194,6 +195,7 @@ export function CustomPlanEnquiryForm({ formConfig }: CustomPlanEnquiryFormProps
       const data = await res.json().catch(() => null);
 
       if (res.ok && (data?.status === "SUCCESS" || data?.success || data?.status === true)) {
+        trackEvent("generate_lead", { form: "custom_plan", page_path: window.location.pathname });
         setSubmitted(true);
       } else {
         recaptcha.reset(); // a tick can be used once

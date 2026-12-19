@@ -13,6 +13,7 @@ import { usePageVisibility } from "@/lib/pages-context";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { mentionsNotLive } from "@/lib/claims";
 import { DEFAULT_FOOTER_COLUMNS, type FooterColumn } from "@/content/navigation";
+import { analyticsOn, openCookieSettings } from "@/lib/analytics";
 
 
 export function FooterSection({
@@ -32,6 +33,12 @@ export function FooterSection({
 }) {
   const pathname = usePathname();
   const { isPathVisible } = usePageVisibility();
+  // Shown only where Google Analytics is loaded (live site); gtag appears after the page is interactive
+  const [showCookieSettings, setShowCookieSettings] = React.useState(false);
+  React.useEffect(() => {
+    const t = setTimeout(() => setShowCookieSettings(analyticsOn()), 1500);
+    return () => clearTimeout(t);
+  }, []);
 
   if (pathname?.startsWith("/login") || pathname?.startsWith("/signup") || pathname?.startsWith("/forgot-password")) {
     return null;
@@ -164,7 +171,17 @@ export function FooterSection({
 
           {/* Bottom bar */}
           <div className={`mt-8 flex flex-col gap-4 border-t border-white/10 py-7 text-[13px] text-[#71717A] sm:flex-row sm:items-center sm:justify-between`}>
-            <p>© {year} LMS Domain. All rights reserved. Built by Techiegram.</p>
+            <p>
+              © {year} LMS Domain. All rights reserved. Built by Techiegram.
+              {showCookieSettings && (
+                <>
+                  {" · "}
+                  <button type="button" onClick={openCookieSettings} className="cursor-pointer text-[#A1A1AA] transition-colors hover:text-white">
+                    Cookie settings
+                  </button>
+                </>
+              )}
+            </p>
             <a
               href="#top"
               onClick={(e) => {
